@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+<using UnityEngine;
+
+public class ControleFisicaMoto : MonoBehaviour
+{
+    public WheelCollider rodaTraseira;
+    public WheelCollider rodaDianteira;
+    
+    public Transform visualRodaTraseira;
+    public Transform visualRodaDianteira;
+    public Transform guidao;
+
+    public float torqueMotor = 1500f;
+    public float forcaFreio = 3000f;
+    public float maxAnguloCurva = 35f;
+
+    private float inputAceleracao;
+    private float inputCurva;
+
+    void Update()
+    {
+        // Captura as entradas do jogador (Teclado ou Controle)
+        inputAceleracao = Input.GetAxis("Vertical"); // W/S ou Setas Cima/Baixo
+        inputCurva = Input.GetAxis("Horizontal");    // A/D ou Setas Esquerda/Direita
+    }
+
+    void FixedUpdate()
+    {
+        // Aplica a aceleração na roda traseira (tração)
+        rodaTraseira.motorTorque = inputAceleracao * torqueMotor;
+
+        // Aplica a direção na roda dianteira
+        rodaDianteira.steerAngle = inputCurva * maxAnguloCurva;
+
+        // Sistema de Freio (Ativado ao pressionar Shift Esquerdo)
+        if (Input.GetKey(KeyCode.LeftShift))
+        {
+            rodaTraseira.brakeTorque = forcaFreio;
+            rodaDianteira.brakeTorque = forcaFreio;
+        }
+        else
+        {
+            rodaTraseira.brakeTorque = 0;
+            rodaDianteira.brakeTorque = 0;
+        }
+
+        // Atualiza a rotação visual das rodas e do guidão
+        AtualizarVisualRoda(rodaTraseira, visualRodaTraseira);
+        AtualizarVisualRoda(rodaDianteira, visualRodaDianteira);
+        
+        // Rotaciona o guidão visualmente
+        guidao.localRotation = Quaternion.Euler(0, inputCurva * maxAnguloCurva, 0);
+    }
+
+    void AtualizarVisualRoda(WheelCollider colisor, Transform transformVisual)
+    {
+        Vector3 posicao;
+        Quaternion rotacao;
+        colisor.GetWorldPose(out posicao, out rotacao);
+        transformVisual.position = posicao;
+        transformVisual.rotation = rotacao;
+    }
+}
